@@ -152,6 +152,9 @@ def write_caddy(worlds):
                 f"  redir @webpage {web_client}/?connection={{host}}:443 302",
             ])
         lines.extend([f"  reverse_proxy basis:{port}", "}", ""])
+    if os.environ.get("DASHBOARDS", "no").lower() == "yes":
+        for i, world in enumerate(worlds):
+            lines.extend([f"http://{world['slug']}-dash.{zone} {{", f"  reverse_proxy basis:{4000 + i}", "}", ""])
     CADDY_FILE.parent.mkdir(parents=True, exist_ok=True)
     temp = CADDY_FILE.with_suffix(".tmp")
     temp.write_text("\n".join(lines), encoding="utf-8")
@@ -177,11 +180,12 @@ def main():
     for i, world in enumerate(worlds):
         write_world_config(world, i)
     write_caddy(worlds)
-    for world in worlds:
+    for i, world in enumerate(worlds):
         env = os.environ.copy()
         env.update({
             "SetPort": str(world["port"]),
             "HealthCheckPort": str(world["health_port"]),
+            "ApiPort": str(10676 + i),
             "ServerName": world["name"],
             "ServerMotd": world["motd"],
             "Password": world["password"],
