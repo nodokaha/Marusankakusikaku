@@ -11,7 +11,8 @@ services:
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
-      - ../.env
+      - path: ../.env
+        required: false
     environment:
       WORLD_CONFIG: /etc/basis/worlds.conf
       DATA_ROOT: /data
@@ -22,7 +23,6 @@ services:
       UsingLoggingFile: "false"
       PROXY_NET: ${PROXY_NET:-172.30.42.0/24}
     volumes:
-      - ../worlds.conf:/etc/basis/worlds.conf:ro
       - basis-data:/data
       - caddy-config:/shared/caddy
     ports:

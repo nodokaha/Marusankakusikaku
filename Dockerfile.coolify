@@ -15,6 +15,7 @@ WORKDIR /opt/basis
 COPY --from=build /app/publish/ ./
 COPY coolify/entrypoint.py /opt/basis/entrypoint.py
 COPY coolify/healthcheck.py /opt/basis/healthcheck.py
+COPY worlds.conf /etc/basis/worlds.conf
 ENV PYTHONUNBUFFERED=1 HealthCheckHost="*" EnableStatistics=true EnableConsole=false UsingLoggingFile=false
 EXPOSE 4296-4395/udp
 ENTRYPOINT ["python3", "/opt/basis/entrypoint.py"]
