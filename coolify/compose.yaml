@@ -40,7 +40,7 @@ services:
         max-file: "5"
 
   caddy:
-    image: caddy:2.11.7-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     profiles: ["web"]
     depends_on:
