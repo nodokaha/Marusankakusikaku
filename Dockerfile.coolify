@@ -1,6 +1,6 @@
 # Build the upstream Basis server and WebSocket transport from pinned refs.
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
-ARG BASIS_REF=2f5b3e106ea10a1dc96b208d000428a335ef7c6c
+ARG BASIS_REF=6b5ad9fe619b469715896ea0d6c2964bb5747b35
 ARG WEBSOCKET_REF=62a4468432eb82c78ac744a7e78fca4bb91f7c8a
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates gawk && rm -rf /var/lib/apt/lists/*

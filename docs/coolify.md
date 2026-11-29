@@ -27,7 +27,7 @@ Use .env.example as the starting point. At minimum:
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
-| BASIS_REF | 2f5b3e106ea10a1dc96b208d000428a335ef7c6c | Pinned upstream Basis commit |
+| BASIS_REF | 6b5ad9fe619b469715896ea0d6c2964bb5747b35 | Pinned upstream Basis commit |
 | WEBSOCKET_REF | 62a4468432eb82c78ac744a7e78fca4bb91f7c8a | Pinned WebSocket transport commit |
 | CDN_BASE | https://cdn.example.com/basis | Base URL for relative .BEE bundle paths |
 | UNLOCK_PASSWORD | secret | Bundle build password; per-world UNLOCK_PASSWORD_SLUG overrides it |

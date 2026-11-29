@@ -141,6 +141,10 @@ def write_caddy(worlds):
         names = [f"{slug}.{zone}"]
         if i == 0:
             names = [zone, f"{slug}.{zone}", f"{host}.{zone}"]
+            for alias in os.environ.get("HUB_ALIASES", "").split():
+                alias = alias.strip().lower()
+                if alias:
+                    names.append(alias if "." in alias else f"{alias}.{zone}")
         lines.append(", ".join("http://" + name for name in names) + " {")
         if web_client:
             lines.extend([

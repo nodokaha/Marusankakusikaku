@@ -27,7 +27,7 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 
 | 変数 | 例 | 用途 |
 | --- | --- | --- |
-| BASIS_REF | 2f5b3e106ea10a1dc96b208d000428a335ef7c6c | Basis 上流コミット |
+| BASIS_REF | 6b5ad9fe619b469715896ea0d6c2964bb5747b35 | Basis 上流コミット |
 | WEBSOCKET_REF | 62a4468432eb82c78ac744a7e78fca4bb91f7c8a | WebSocket transport コミット |
 | CDN_BASE | https://cdn.example.com/basis | .BEE の相対 URL のベース |
 | UNLOCK_PASSWORD | secret | バンドルのパスワード |
