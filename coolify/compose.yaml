@@ -31,8 +31,8 @@ services:
       test: ["CMD", "python3", "/opt/basis/healthcheck.py"]
       interval: 30s
       timeout: 8s
-      retries: 3
-      start_period: 90s
+      retries: 5
+      start_period: 300s
     logging:
       driver: json-file
       options:
