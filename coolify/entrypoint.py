@@ -3,6 +3,7 @@
 import ipaddress
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -13,7 +14,24 @@ from pathlib import Path
 WORLD_FILE = Path(os.environ.get("WORLD_CONFIG", "/etc/basis/worlds.conf"))
 DATA_ROOT = Path(os.environ.get("DATA_ROOT", "/data"))
 CADDY_FILE = Path(os.environ.get("CADDY_CONFIG", "/shared/caddy/Caddyfile"))
-APP = Path("/opt/basis/BasisNetworkConsole.dll")
+APP_DIR = Path("/opt/basis")
+APP = APP_DIR / "BasisNetworkConsole.dll"
+# The upstream server resolves every state folder (initialresources,
+# defaultlibrary, config, storage, Logs) relative to the folder that
+# contains its executable. Sharing one /opt/basis between worlds leaves
+# them all reading the same ephemeral container-layer state, so each
+# world gets its own copy of the app inside its persistent data folder
+# and runs from there, like the single-world layout.
+STATE_FOLDERS = {"initialresources", "defaultlibrary", "config", "storage",
+                 "Logs", "CrashReports", "__pycache__"}
+
+
+def materialize_app(root):
+    def ignore(dirpath, names):
+        if Path(dirpath) == APP_DIR:
+            return [name for name in names if name in STATE_FOLDERS]
+        return []
+    shutil.copytree(APP_DIR, root, dirs_exist_ok=True, ignore=ignore)
 SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$")
 children = []
 
@@ -201,7 +219,8 @@ def main():
         if os.environ.get("WEB_PLAYERS", "no").lower() == "yes":
             env["NetworkStackId"] = "litenetlib,websocket"
         print(f"Starting world {world['slug']} on UDP {world['port']} (health TCP {world['health_port']})", flush=True)
-        children.append(subprocess.Popen(["dotnet", str(APP)], cwd=world["root"], env=env))
+        materialize_app(world["root"])
+        children.append(subprocess.Popen(["dotnet", str(world["root"] / APP.name)], cwd=world["root"], env=env))
     signal.signal(signal.SIGTERM, stop_all)
     signal.signal(signal.SIGINT, stop_all)
     while True:
