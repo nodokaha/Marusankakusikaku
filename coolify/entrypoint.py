@@ -218,6 +218,11 @@ def main():
         })
         if os.environ.get("WEB_PLAYERS", "no").lower() == "yes":
             env["NetworkStackId"] = "litenetlib,websocket"
+        accountserv_worlds = [s.strip() for s in os.environ.get("ACCOUNTSERV_WORLDS", "").split(",") if s.strip()]
+        if world["slug"] in accountserv_worlds:
+            env["ACCOUNTSERV_ENABLED"] = "true"
+            env["ACCOUNTSERV_DATABASE"] = "config/accountserv.db"
+            print(f"AccountServ enabled for world {world['slug']} (db: config/accountserv.db)", flush=True)
         print(f"Starting world {world['slug']} on UDP {world['port']} (health TCP {world['health_port']})", flush=True)
         materialize_app(world["root"])
         children.append(subprocess.Popen(["dotnet", str(world["root"] / APP.name)], cwd=world["root"], env=env))
