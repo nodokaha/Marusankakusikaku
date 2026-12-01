@@ -5,7 +5,7 @@ ARG WEBSOCKET_REF=62a4468432eb82c78ac744a7e78fca4bb91f7c8a
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates gawk && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN BASIS_REF="$BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" ./fetch-basis.sh
+RUN BASIS_REF="$BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" sh ./fetch-basis.sh
 WORKDIR "/src/basis/Basis Server/BasisServerConsole"
 RUN dotnet restore ./BasisNetworkConsole.csproj && dotnet publish -c Release --no-restore -o /app/publish
 
