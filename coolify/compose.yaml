@@ -8,7 +8,6 @@ services:
       args:
         BASIS_REF: ${BASIS_REF:-6b5ad9fe619b469715896ea0d6c2964bb5747b35}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-62a4468432eb82c78ac744a7e78fca4bb91f7c8a}
-        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-beb591c84afa6b7b01db9b9189dccb64a664e6dc}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
@@ -23,7 +22,6 @@ services:
       EnableConsole: "false"
       UsingLoggingFile: "false"
       PROXY_NET: ${PROXY_NET:-172.30.42.0/24}
-      ACCOUNTSERV_WORLDS: ${ACCOUNTSERV_WORLDS:-sankaku}
     volumes:
       - basis-data:/data
       - caddy-config:/shared/caddy
