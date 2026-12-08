@@ -6,8 +6,8 @@ services:
       context: ..
       dockerfile: Dockerfile.coolify
       args:
-        BASIS_REF: ${BASIS_REF:-6b5ad9fe619b469715896ea0d6c2964bb5747b35}
-        WEBSOCKET_REF: ${WEBSOCKET_REF:-62a4468432eb82c78ac744a7e78fca4bb91f7c8a}
+        BASIS_REF: ${BASIS_REF:-5f1accd57bfebdfcb36599d83eb369606ca88b14}
+        WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:

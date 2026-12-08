@@ -10,10 +10,10 @@ set -eu
 cd "$(dirname "$0")"
 BASIS_REPO=${BASIS_REPO:-https://github.com/BasisVR/Basis.git}
 [ -n "${BASIS_REF:-}" ] || BASIS_REF=$(sed -n 's/^BASIS_REF=//p' .env 2>/dev/null || true)
-BASIS_REF=${BASIS_REF:-experimental-branch-major-changes}
+BASIS_REF=${BASIS_REF:-developer}
 WEBSOCKET_REPO=${WEBSOCKET_REPO:-https://github.com/dooly123/Basis-TCP-Transport-Package.git}
 [ -n "${WEBSOCKET_REF:-}" ] || WEBSOCKET_REF=$(sed -n 's/^WEBSOCKET_REF=//p' .env 2>/dev/null || true)
-WEBSOCKET_REF=${WEBSOCKET_REF:-62a4468432eb82c78ac744a7e78fca4bb91f7c8a}
+WEBSOCKET_REF=${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
 if [ ! -d basis/.git ]; then
   git init -q basis
   git -C basis remote add origin "$BASIS_REPO"
