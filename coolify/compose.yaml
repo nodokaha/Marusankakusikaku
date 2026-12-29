@@ -8,7 +8,7 @@ services:
       args:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ac8814797f60087fd104c48ca92cdb126ed797c6}
+        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ddbbb5ce8f4c79e17e2a352a245b36fb5f792710}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
@@ -76,7 +76,7 @@ services:
   # through caddy as <slug>-dash.<zone> when DASHBOARDS=yes.
   maru-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -103,7 +103,7 @@ services:
 
   sankaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -119,6 +119,14 @@ services:
       BRIDGE_SECRET: ${SANKAKU_BRIDGE_SECRET:-}
       ZIPLINE_URL: ${ZIPLINE_URL:-https://zipline.marusankakusikakuonline.com}
       ZIPLINE_TOKEN: ${ZIPLINE_TOKEN:-}
+      # Equivalence/Authentik test wiring: sankaku only. Authentik vars stay
+      # empty until a Basis provider exists; the dashboard then reports
+      # Authentik login as not configured and password login keeps working.
+      DASHBOARD_PUBLIC_URL: ${SANKAKU_DASHBOARD_PUBLIC_URL:-https://sankaku-dash.marusankakusikakuonline.com}
+      AUTHENTIK_AUTHORIZE_URL: ${AUTHENTIK_AUTHORIZE_URL:-}
+      AUTHENTIK_TOKEN_URL: ${AUTHENTIK_TOKEN_URL:-}
+      AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
+      AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET:-}
       API_BEARER_TOKEN: ${SANKAKU_API_KEY:-}
     healthcheck:
       # Dashboard image is distroless (no shell/curl); the binary probes itself.
@@ -135,7 +143,7 @@ services:
 
   sikaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -162,7 +170,7 @@ services:
 
   cyberia-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:

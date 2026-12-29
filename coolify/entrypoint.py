@@ -233,6 +233,18 @@ def main():
                 env["ACCOUNTSERV_WEB_BIND"] = "+"
                 env["ACCOUNTSERV_WEB_PORT"] = "18080"
                 env["ACCOUNTSERV_WEB_INTERNAL_SECRET"] = bridge_secret
+                # Equivalence credential / Authentik OIDC test wiring (sankaku
+                # only). Values come from Coolify env; unset vars stay unset,
+                # so Authentik stays disabled and the signing key falls back
+                # to an ephemeral one until ACCOUNTSERV_EQUIV_SIGNING_SEED is set.
+                for name in ("ACCOUNTSERV_EQUIV_ISSUER", "ACCOUNTSERV_EQUIV_AUDIENCE",
+                             "ACCOUNTSERV_EQUIV_SIGNING_SEED", "ACCOUNTSERV_EQUIV_TRUST_JSON",
+                             "ACCOUNTSERV_OIDC_ISSUER", "ACCOUNTSERV_OIDC_AUDIENCE",
+                             "ACCOUNTSERV_OIDC_JWKS_URL"):
+                    if os.environ.get(name):
+                        env[name] = os.environ[name]
+                env.setdefault("ACCOUNTSERV_EQUIV_ISSUER",
+                               "https://sankaku-dash.marusankakusikakuonline.com")
                 print("AccountServ web bridge enabled for world sankaku (port 18080)", flush=True)
             else:
                 print("WARNING: SANKAKU_BRIDGE_SECRET is not set; web upload bridge stays off", flush=True)
