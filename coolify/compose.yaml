@@ -26,7 +26,7 @@ services:
       - basis-data:/data
       - caddy-config:/shared/caddy
     ports:
-      - "${WORLD_PORT_START:-4296}-${WORLD_PORT_END:-4298}:${WORLD_PORT_START:-4296}-${WORLD_PORT_END:-4298}/udp"
+      - "${WORLD_PORT_START:-4296}-${WORLD_PORT_END:-4299}:${WORLD_PORT_START:-4296}-${WORLD_PORT_END:-4299}/udp"
     healthcheck:
       test: ["CMD", "python3", "/opt/basis/healthcheck.py"]
       interval: 30s
@@ -118,6 +118,26 @@ services:
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10678
       API_BEARER_TOKEN: ${SIKAKU_API_KEY:-}
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  cyberia-dashboard:
+    build:
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-842f51c8628ec5250fe2088b6d65a672920ccbe6}
+    image: basis-dashboard:local
+    restart: unless-stopped
+    depends_on:
+      basis:
+        condition: service_started
+    environment:
+      PORT: "4000"
+      HEALTH_PORT: "10669"
+      HEALTH_HOST: basis
+      API_URL_BASE: http://basis:10679
+      API_BEARER_TOKEN: ${CYBERIA_API_KEY:-}
     logging:
       driver: json-file
       options:
