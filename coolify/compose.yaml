@@ -54,6 +54,13 @@ services:
       - caddy-config:/etc/caddy:ro
       - caddy-data:/data
       - caddy-state:/config
+    healthcheck:
+      # Caddy admin API (default on, localhost only) answers 200 on /config/.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -66,7 +73,7 @@ services:
   # through caddy as <slug>-dash.<zone> when DASHBOARDS=yes.
   maru-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-842f51c8628ec5250fe2088b6d65a672920ccbe6}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -78,6 +85,13 @@ services:
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10676
       API_BEARER_TOKEN: ${MARU_API_KEY:-}
+    healthcheck:
+      # Dashboard image is distroless (no shell/curl); the binary probes itself.
+      test: ["CMD", "/app/app-server", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -86,7 +100,7 @@ services:
 
   sankaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-842f51c8628ec5250fe2088b6d65a672920ccbe6}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -98,6 +112,13 @@ services:
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10677
       API_BEARER_TOKEN: ${SANKAKU_API_KEY:-}
+    healthcheck:
+      # Dashboard image is distroless (no shell/curl); the binary probes itself.
+      test: ["CMD", "/app/app-server", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -106,7 +127,7 @@ services:
 
   sikaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-842f51c8628ec5250fe2088b6d65a672920ccbe6}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -118,6 +139,13 @@ services:
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10678
       API_BEARER_TOKEN: ${SIKAKU_API_KEY:-}
+    healthcheck:
+      # Dashboard image is distroless (no shell/curl); the binary probes itself.
+      test: ["CMD", "/app/app-server", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -126,7 +154,7 @@ services:
 
   cyberia-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-842f51c8628ec5250fe2088b6d65a672920ccbe6}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-cc668ede956fd2b0bdf9dc4975ff2e426b3f4197}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -138,6 +166,13 @@ services:
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10679
       API_BEARER_TOKEN: ${CYBERIA_API_KEY:-}
+    healthcheck:
+      # Dashboard image is distroless (no shell/curl); the binary probes itself.
+      test: ["CMD", "/app/app-server", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:
