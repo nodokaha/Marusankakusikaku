@@ -2,10 +2,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 ARG BASIS_REF=7228307771a8349e33ff183a09656f8d938e1213
 ARG WEBSOCKET_REF=26e961236a10fc4be1198bf258ea86723a74b20d
+ARG ACCOUNTSERV_REF=ac8814797f60087fd104c48ca92cdb126ed797c6
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates gawk && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN BASIS_REF="$BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" sh ./fetch-basis.sh
+RUN BASIS_REF="$BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" ACCOUNTSERV_REF="$ACCOUNTSERV_REF" sh ./fetch-basis.sh
 WORKDIR "/src/basis/Basis Server/BasisServerConsole"
 RUN dotnet restore ./BasisNetworkConsole.csproj && dotnet publish -c Release --no-restore -o /app/publish
 

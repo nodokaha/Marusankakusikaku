@@ -8,6 +8,7 @@ services:
       args:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
+        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ac8814797f60087fd104c48ca92cdb126ed797c6}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
@@ -22,6 +23,8 @@ services:
       EnableConsole: "false"
       UsingLoggingFile: "false"
       PROXY_NET: ${PROXY_NET:-172.30.42.0/24}
+      ACCOUNTSERV_WORLDS: ${ACCOUNTSERV_WORLDS:-sankaku}
+      SANKAKU_BRIDGE_SECRET: ${SANKAKU_BRIDGE_SECRET:-}
     volumes:
       - basis-data:/data
       - caddy-config:/shared/caddy
@@ -111,6 +114,11 @@ services:
       HEALTH_PORT: "10667"
       HEALTH_HOST: basis
       API_URL_BASE: http://basis:10677
+      # Upload bridge wiring: sankaku only. Values come from Coolify env.
+      BRIDGE_URL: http://basis:18080
+      BRIDGE_SECRET: ${SANKAKU_BRIDGE_SECRET:-}
+      ZIPLINE_URL: ${ZIPLINE_URL:-https://zipline.marusankakusikakuonline.com}
+      ZIPLINE_TOKEN: ${ZIPLINE_TOKEN:-}
       API_BEARER_TOKEN: ${SANKAKU_API_KEY:-}
     healthcheck:
       # Dashboard image is distroless (no shell/curl); the binary probes itself.

@@ -216,6 +216,24 @@ def main():
             "EnableStatistics": "true",
             "EnableConsole": "false",
         })
+        accountserv_worlds = [s.strip() for s in os.environ.get("ACCOUNTSERV_WORLDS", "").split(",") if s.strip()]
+        if world["slug"] in accountserv_worlds:
+            env["ACCOUNTSERV_ENABLED"] = "true"
+            env["ACCOUNTSERV_DATABASE"] = "config/accountserv.db"
+            print(f"AccountServ enabled for world {world['slug']} (db: config/accountserv.db)", flush=True)
+        # Web upload bridge: sankaku only. The listener is reachable only on
+        # the compose network (port is not published) and every request must
+        # carry the shared secret; without a secret it refuses to start.
+        if world["slug"] == "sankaku":
+            bridge_secret = os.environ.get("SANKAKU_BRIDGE_SECRET", "")
+            if bridge_secret:
+                env["ACCOUNTSERV_WEB_ENABLED"] = "true"
+                env["ACCOUNTSERV_WEB_BIND"] = "0.0.0.0"
+                env["ACCOUNTSERV_WEB_PORT"] = "18080"
+                env["ACCOUNTSERV_WEB_INTERNAL_SECRET"] = bridge_secret
+                print("AccountServ web bridge enabled for world sankaku (port 18080)", flush=True)
+            else:
+                print("WARNING: SANKAKU_BRIDGE_SECRET is not set; web upload bridge stays off", flush=True)
         if os.environ.get("WEB_PLAYERS", "no").lower() == "yes":
             env["NetworkStackId"] = "litenetlib,websocket"
         print(f"Starting world {world['slug']} on UDP {world['port']} (health TCP {world['health_port']})", flush=True)
