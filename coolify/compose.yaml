@@ -8,7 +8,7 @@ services:
       args:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ddbbb5ce8f4c79e17e2a352a245b36fb5f792710}
+        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-d1b8573fa32e103180961de66d4b0b866a24fe5a}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:

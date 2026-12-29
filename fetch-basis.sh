@@ -77,7 +77,7 @@ echo "websocket transport: $websocket_commit"
 # runtime unless ACCOUNTSERV_ENABLED is set for a world (see coolify/entrypoint.py).
 ACCOUNTSERV_REPO=${ACCOUNTSERV_REPO:-https://github.com/nodokaha/Basis-AccountServ.git}
 [ -n "${ACCOUNTSERV_REF:-}" ] || ACCOUNTSERV_REF=$(sed -n 's/^ACCOUNTSERV_REF=//p' .env 2>/dev/null || true)
-ACCOUNTSERV_REF=${ACCOUNTSERV_REF:-ddbbb5ce8f4c79e17e2a352a245b36fb5f792710}
+ACCOUNTSERV_REF=${ACCOUNTSERV_REF:-d1b8573fa32e103180961de66d4b0b866a24fe5a}
 aspackage="$packages/com.nodokaha.accountserv"
 if [ ! -d "$aspackage/.git" ]; then
   rm -rf "$aspackage"

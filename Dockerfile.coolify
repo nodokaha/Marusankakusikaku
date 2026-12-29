@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 ARG BASIS_REF=7228307771a8349e33ff183a09656f8d938e1213
 ARG WEBSOCKET_REF=26e961236a10fc4be1198bf258ea86723a74b20d
-ARG ACCOUNTSERV_REF=ddbbb5ce8f4c79e17e2a352a245b36fb5f792710
+ARG ACCOUNTSERV_REF=d1b8573fa32e103180961de66d4b0b866a24fe5a
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates gawk && rm -rf /var/lib/apt/lists/*
 COPY . .
