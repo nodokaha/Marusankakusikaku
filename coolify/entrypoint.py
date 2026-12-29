@@ -228,7 +228,9 @@ def main():
             bridge_secret = os.environ.get("SANKAKU_BRIDGE_SECRET", "")
             if bridge_secret:
                 env["ACCOUNTSERV_WEB_ENABLED"] = "true"
-                env["ACCOUNTSERV_WEB_BIND"] = "0.0.0.0"
+                # .NET HttpListener on Linux rejects 0.0.0.0 ("The request is
+                # not supported"); "+" is the wildcard bind.
+                env["ACCOUNTSERV_WEB_BIND"] = "+"
                 env["ACCOUNTSERV_WEB_PORT"] = "18080"
                 env["ACCOUNTSERV_WEB_INTERNAL_SECRET"] = bridge_secret
                 print("AccountServ web bridge enabled for world sankaku (port 18080)", flush=True)
