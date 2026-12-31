@@ -15,6 +15,7 @@ WORLD_FILE = Path(os.environ.get("WORLD_CONFIG", "/etc/basis/worlds.conf"))
 DATA_ROOT = Path(os.environ.get("DATA_ROOT", "/data"))
 CADDY_FILE = Path(os.environ.get("CADDY_CONFIG", "/shared/caddy/Caddyfile"))
 APP_DIR = Path("/opt/basis")
+SANKAKU_APP_DIR = Path("/opt/basis-sankaku")
 APP = APP_DIR / "BasisNetworkConsole.dll"
 # The upstream server resolves every state folder (initialresources,
 # defaultlibrary, config, storage, Logs) relative to the folder that
@@ -26,12 +27,12 @@ STATE_FOLDERS = {"initialresources", "defaultlibrary", "config", "storage",
                  "Logs", "CrashReports", "__pycache__"}
 
 
-def materialize_app(root):
+def materialize_app(root, app_dir=APP_DIR):
     def ignore(dirpath, names):
-        if Path(dirpath) == APP_DIR:
+        if Path(dirpath) == app_dir:
             return [name for name in names if name in STATE_FOLDERS]
         return []
-    shutil.copytree(APP_DIR, root, dirs_exist_ok=True, ignore=ignore)
+    shutil.copytree(app_dir, root, dirs_exist_ok=True, ignore=ignore)
 SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$")
 children = []
 
@@ -251,7 +252,9 @@ def main():
         if os.environ.get("WEB_PLAYERS", "no").lower() == "yes":
             env["NetworkStackId"] = "litenetlib,websocket"
         print(f"Starting world {world['slug']} on UDP {world['port']} (health TCP {world['health_port']})", flush=True)
-        materialize_app(world["root"])
+        app_dir = SANKAKU_APP_DIR if world["slug"] == "sankaku" and (SANKAKU_APP_DIR / APP.name).exists() else APP_DIR
+        print(f"World {world['slug']} app: {app_dir}", flush=True)
+        materialize_app(world["root"], app_dir)
         children.append(subprocess.Popen(["dotnet", str(world["root"] / APP.name)], cwd=world["root"], env=env))
     signal.signal(signal.SIGTERM, stop_all)
     signal.signal(signal.SIGINT, stop_all)

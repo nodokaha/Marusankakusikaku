@@ -1,6 +1,7 @@
 # Build the upstream Basis server and WebSocket transport from pinned refs.
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 ARG BASIS_REF=7228307771a8349e33ff183a09656f8d938e1213
+ARG SANKAKU_BASIS_REF=43064fc55555e6df130bd4034535ab0b89877343
 ARG WEBSOCKET_REF=26e961236a10fc4be1198bf258ea86723a74b20d
 ARG ACCOUNTSERV_REF=d1b8573fa32e103180961de66d4b0b866a24fe5a
 WORKDIR /src
@@ -9,11 +10,17 @@ COPY . .
 RUN BASIS_REF="$BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" ACCOUNTSERV_REF="$ACCOUNTSERV_REF" sh ./fetch-basis.sh
 WORKDIR "/src/basis/Basis Server/BasisServerConsole"
 RUN dotnet restore ./BasisNetworkConsole.csproj && dotnet publish -c Release --no-restore -o /app/publish
+WORKDIR /src-sankaku
+COPY . .
+RUN BASIS_REF="$SANKAKU_BASIS_REF" WEBSOCKET_REF="$WEBSOCKET_REF" ACCOUNTSERV_REF="$ACCOUNTSERV_REF" sh ./fetch-basis.sh
+WORKDIR "/src-sankaku/basis/Basis Server/BasisServerConsole"
+RUN dotnet restore ./BasisNetworkConsole.csproj && dotnet publish -c Release --no-restore -o /app/publish-sankaku
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble
 RUN apt-get update && apt-get install -y --no-install-recommends python3 curl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/basis
 COPY --from=build /app/publish/ ./
+COPY --from=build /app/publish-sankaku/ /opt/basis-sankaku/
 COPY coolify/entrypoint.py /opt/basis/entrypoint.py
 COPY coolify/healthcheck.py /opt/basis/healthcheck.py
 COPY worlds.conf /etc/basis/worlds.conf

@@ -7,6 +7,7 @@ services:
       dockerfile: Dockerfile.coolify
       args:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
+        SANKAKU_BASIS_REF: ${SANKAKU_BASIS_REF:-43064fc55555e6df130bd4034535ab0b89877343}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
         ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-56f2d8487b3ebeeb90914c40e30c51aa9ddc2501}
     image: basis-multiworld-coolify:local
