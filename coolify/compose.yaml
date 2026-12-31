@@ -6,7 +6,7 @@ x-world: &world
       BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
       SANKAKU_BASIS_REF: ${SANKAKU_BASIS_REF:-43064fc55555e6df130bd4034535ab0b89877343}
       WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-      ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-08872d422d84d20e32432e5d47f6a7dffd37877b}
+      ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-5d4cd68d5997355c6511bfd1c1c7e3b01e0bf658}
   image: basis-multiworld-coolify:local
   restart: unless-stopped
   env_file:
@@ -41,7 +41,7 @@ x-world-env: &world-env
 
 x-dashboard: &dashboard
   build:
-    context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-4560fdcb6201708922f21f68cee8f65afbc573ee}
+    context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-901a8864999bebf54af66392347c36f1e249d30f}
   image: basis-dashboard:local
   restart: unless-stopped
   healthcheck:
