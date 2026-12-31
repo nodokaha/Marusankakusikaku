@@ -6,7 +6,7 @@ x-world: &world
       BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
       SANKAKU_BASIS_REF: ${SANKAKU_BASIS_REF:-43064fc55555e6df130bd4034535ab0b89877343}
       WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-      ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-69d3a53cad31f888965daff596c912757d00c7c2}
+      ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ec44616bb90d620873e72ff87e0c2e136fa1675e}
   image: basis-multiworld-coolify:local
   restart: unless-stopped
   env_file:
@@ -41,7 +41,7 @@ x-world-env: &world-env
 
 x-dashboard: &dashboard
   build:
-    context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-e06dc92c3ad2eb5fe234b0a195fca586c8af49d3}
+    context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-2ddd56d1083c20275a261172e708ec21b0cda1ad}
   image: basis-dashboard:local
   restart: unless-stopped
   healthcheck:
@@ -145,6 +145,7 @@ services:
       ZIPLINE_URL: ${ZIPLINE_URL:-https://zipline.marusankakusikakuonline.com}
       ZIPLINE_TOKEN: ${ZIPLINE_TOKEN:-}
       DASHBOARD_PUBLIC_URL: ${SANKAKU_DASHBOARD_PUBLIC_URL:-https://sankaku-dash.marusankakusikakuonline.com}
+      INVITE_WORLDS: '[{"slug":"maru","name":"Maru","address":"maru.marusankakusikakuonline.com:4296","apiBase":"http://maru:10676","apiKey":"${API_BEARER_TOKEN:-}"},{"slug":"sankaku","name":"Sankaku","address":"sankaku.marusankakusikakuonline.com:4297","apiBase":"http://sankaku:10677","apiKey":"${API_BEARER_TOKEN:-}"},{"slug":"sikaku","name":"Sikaku","address":"sikaku.marusankakusikakuonline.com:4298","apiBase":"http://sikaku:10678","apiKey":"${API_BEARER_TOKEN:-}"},{"slug":"cyberia","name":"Cyberia","address":"cyberia.marusankakusikakuonline.com:4299","apiBase":"http://cyberia:10679","apiKey":"${API_BEARER_TOKEN:-}"}]'
       AUTHENTIK_AUTHORIZE_URL: ${AUTHENTIK_AUTHORIZE_URL:-}
       AUTHENTIK_TOKEN_URL: ${AUTHENTIK_TOKEN_URL:-}
       AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
