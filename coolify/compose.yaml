@@ -9,7 +9,7 @@ services:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
         SANKAKU_BASIS_REF: ${SANKAKU_BASIS_REF:-43064fc55555e6df130bd4034535ab0b89877343}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-ccf934f4f53d0063f4c68b44baa3b6ae4ccce0c3}
+        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-69d3a53cad31f888965daff596c912757d00c7c2}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
@@ -77,7 +77,7 @@ services:
   # through caddy as <slug>-dash.<zone> when DASHBOARDS=yes.
   maru-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-8ca69c7f91742aa588790450438fcb9820b3c602}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-e06dc92c3ad2eb5fe234b0a195fca586c8af49d3}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -104,7 +104,7 @@ services:
 
   sankaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-8ca69c7f91742aa588790450438fcb9820b3c602}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-e06dc92c3ad2eb5fe234b0a195fca586c8af49d3}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -144,7 +144,7 @@ services:
 
   sikaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-8ca69c7f91742aa588790450438fcb9820b3c602}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-e06dc92c3ad2eb5fe234b0a195fca586c8af49d3}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -171,7 +171,7 @@ services:
 
   cyberia-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-8ca69c7f91742aa588790450438fcb9820b3c602}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-e06dc92c3ad2eb5fe234b0a195fca586c8af49d3}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
