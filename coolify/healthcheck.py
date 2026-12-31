@@ -17,7 +17,10 @@ for raw in world_file.read_text(encoding="utf-8").splitlines():
             worlds.append(fields)
 if not worlds:
     sys.exit(1)
-for index, _ in enumerate(worlds):
+only = os.environ.get("WORLD_ONLY", "").strip()
+for index, fields in enumerate(worlds):
+    if only and fields[0] != only:
+        continue
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{10666 + index}/health", timeout=3) as response:
             if response.status != 200:

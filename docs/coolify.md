@@ -74,21 +74,47 @@ dns-records.sh for the BIND records.
 
 ## 4. Persistence and updates
 
+Each world runs in its own container (`maru`, `sankaku`, `sikaku`, `cyberia`), and each
+dashboard runs in its own container. AccountServ runs inside the `sankaku` world process, so
+updating AccountServ restarts only `sankaku`; updating a dashboard restarts no world.
+
 Coolify's named volumes persist across redeployments:
 
-- basis-data: world configuration, player storage, saved props and default library
+- basis-data: world configuration, player storage, saved props and default library, under
+  `/data/worlds/<slug>` for each world
 - caddy-data and caddy-state: Caddy state (TLS certificates are managed by the Coolify proxy)
 
-Back up these volumes and keep a copy of .env and worlds.conf. Changing BASIS_REF or WEBSOCKET_REF
-triggers a new image build. Changing worlds.conf or runtime variables requires redeployment.
+All world containers mount the same `basis-data` volume, and each world keeps its existing
+`/data/worlds/<slug>` directory. Moving from the single-container layout needs no data copy:
+the volume name and the paths inside it do not change. Do not delete the volume during the
+move. The first deployment of the split layout restarts every world once; after that, worlds
+update one at a time.
+
+To update one world without stopping the others:
+
+1. Check the dashboard for the world and pick a time when nobody is in it. Update empty
+   worlds first.
+2. To announce the update in advance, set `<SLUG>_MAINTENANCE_NOTICE` (for example
+   `SANKAKU_MAINTENANCE_NOTICE`) in Coolify and restart only that world service. The notice
+   is appended to the world MOTD. Clear it after the update.
+3. Restart or redeploy only that world service in Coolify. The other worlds and dashboards
+   keep running. Players in the updated world are disconnected and can rejoin after it is
+   healthy.
+4. Confirm the service is healthy and the dashboard answers before updating the next world.
+
+Changing BASIS_REF, SANKAKU_BASIS_REF, WEBSOCKET_REF or ACCOUNTSERV_REF triggers a new image
+build on the next deployment. Changing worlds.conf or runtime variables requires redeploying
+the affected services.
+
+To roll back, redeploy the previous commit (or revert the merge commit). The `basis-data`
+volume is not touched by a rollback, so world data stays as it is.
+
+Back up these volumes and keep a copy of .env and worlds.conf.
 
 ## Notes and current limits
 
-- This preset runs all worlds in one Basis container to keep deployment to one resource. A failing
-  world currently causes the supervisor to stop the group; independent per-world restart policies
-  are not available in this preset.
-- The optional per-world dashboard containers from the conventional Compose workflow are not part
-  of this preset. Use the existing configure.sh deployment if you need those dashboard services.
+- A world update still disconnects the players in that world. UDP sessions do not move to the
+  new container; players rejoin after the restart.
 - The WebSocket package is included in the image; set WEB_PLAYERS=yes and enable the web Compose
   profile. Configure all world domains on the caddy service at internal port 80 in Coolify. The
   Coolify proxy terminates TLS on 443; Caddy itself is not published on host ports 80/443.

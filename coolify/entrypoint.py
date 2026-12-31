@@ -170,7 +170,8 @@ def write_caddy(worlds):
                 "  @webpage header Accept *text/html*",
                 f"  redir @webpage {web_client}/?connection={{host}}:443 302",
             ])
-        lines.extend([f"  reverse_proxy basis:{port}", "}", ""])
+        host = slug if os.environ.get("WORLD_ONLY") else "basis"
+        lines.extend([f"  reverse_proxy {host}:{port}", "}", ""])
     if os.environ.get("DASHBOARDS", "no").lower() == "yes":
         for world in worlds:
             lines.extend([f"http://{world['slug']}-dash.{zone} {{", f"  reverse_proxy {world['slug']}-dashboard:4000", "}", ""])
@@ -196,10 +197,15 @@ def stop_all(*_):
 
 def main():
     worlds = read_worlds()
-    for i, world in enumerate(worlds):
+    only = os.environ.get("WORLD_ONLY", "").strip()
+    selected = [(i, w) for i, w in enumerate(worlds) if not only or w["slug"] == only]
+    if not selected:
+        raise SystemExit(f"WORLD_ONLY={only!r} does not match any world in worlds.conf")
+    for i, world in selected:
         write_world_config(world, i)
     write_caddy(worlds)
-    for i, world in enumerate(worlds):
+    notice = os.environ.get("MAINTENANCE_NOTICE", "").strip()
+    for i, world in selected:
         env = os.environ.copy()
         env.update({
             "SetPort": str(world["port"]),
@@ -207,7 +213,7 @@ def main():
             "ApiPort": str(10676 + i),
             "ApiHost": "*",
             "ServerName": world["name"],
-            "ServerMotd": world["motd"],
+            "ServerMotd": (world["motd"] + " " + notice).strip() if notice else world["motd"],
             "Password": world["password"],
             "PeerLimit": world["peer_limit"],
             "ApiKey": world["api_key"],
@@ -259,10 +265,10 @@ def main():
     signal.signal(signal.SIGTERM, stop_all)
     signal.signal(signal.SIGINT, stop_all)
     while True:
-        for world, proc in zip(worlds, children):
+        for (_, world), proc in zip(selected, children):
             code = proc.poll()
             if code is not None:
-                print(f"World {world['slug']} exited with status {code}; stopping all worlds", flush=True)
+                print(f"World {world['slug']} exited with status {code}; stopping this container", flush=True)
                 stop_all()
         time.sleep(2)
 
