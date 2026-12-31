@@ -8,7 +8,7 @@ services:
       args:
         BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
         WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-d1b8573fa32e103180961de66d4b0b866a24fe5a}
+        ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-56f2d8487b3ebeeb90914c40e30c51aa9ddc2501}
     image: basis-multiworld-coolify:local
     restart: unless-stopped
     env_file:
@@ -76,7 +76,7 @@ services:
   # through caddy as <slug>-dash.<zone> when DASHBOARDS=yes.
   maru-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-0b6764e8abc2535da1658f8ff63c6e04801a30a0}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -103,7 +103,7 @@ services:
 
   sankaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-0b6764e8abc2535da1658f8ff63c6e04801a30a0}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -143,7 +143,7 @@ services:
 
   sikaku-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-0b6764e8abc2535da1658f8ff63c6e04801a30a0}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
@@ -170,7 +170,7 @@ services:
 
   cyberia-dashboard:
     build:
-      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-a59640a954958634f37f31ba78befc5a007e51b7}
+      context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-0b6764e8abc2535da1658f8ff63c6e04801a30a0}
     image: basis-dashboard:local
     restart: unless-stopped
     depends_on:
