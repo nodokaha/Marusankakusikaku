@@ -16,8 +16,10 @@ deployments.
    targeting internal port 80. Add the hub domain (DNS_ZONE), the hub slug domain, DNS_HOST.DNS_ZONE,
    and one domain for every other world slug. Coolify's proxy provides HTTPS; Caddy routes the
    resulting HTTP/WebSocket traffic to the correct Basis listener.
-6. Deploy. The first build downloads the pinned Basis and WebSocket transport sources and compiles
-   the server; this can take several minutes and needs roughly 1.5 GB RAM and 2 GB free disk.
+6. Deploy. Images are built by GitHub Actions and published to GHCR
+   (`ghcr.io/nodokaha/marusankakusikaku-basis` and
+   `ghcr.io/nodokaha/marusankakusikaku-dashboard`); Coolify only pulls them. The packages must
+   be public, or Coolify needs GHCR credentials to pull them.
 
 Do not add a separate Coolify resource for each world. Do not expose health ports or dashboard ports.
 
@@ -27,8 +29,8 @@ Use .env.example as the starting point. At minimum:
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
-| BASIS_REF | 7228307771a8349e33ff183a09656f8d938e1213 | Pinned upstream Basis commit |
-| WEBSOCKET_REF | 26e961236a10fc4be1198bf258ea86723a74b20d | Pinned WebSocket transport commit |
+| BASIS_IMAGE_TAG | latest | Basis image tag to pull (`sha-<commit>` pins an exact build) |
+| DASHBOARD_IMAGE_TAG | latest | Dashboard image tag to pull (`sha-<commit>` pins an exact build) |
 | CDN_BASE | https://cdn.example.com/basis | Base URL for relative .BEE bundle paths |
 | UNLOCK_PASSWORD | secret | Bundle build password; per-world UNLOCK_PASSWORD_SLUG overrides it |
 | BASIS_FIRST_ADMIN | did:key:... | Comma-separated admin DID(s), seeded on first boot |
@@ -102,12 +104,17 @@ To update one world without stopping the others:
    healthy.
 4. Confirm the service is healthy and the dashboard answers before updating the next world.
 
-Changing BASIS_REF, SANKAKU_BASIS_REF, WEBSOCKET_REF or ACCOUNTSERV_REF triggers a new image
-build on the next deployment. Changing worlds.conf or runtime variables requires redeploying
-the affected services.
+Source pins live in `coolify/pins.env` (`BASIS_REF`, `SANKAKU_BASIS_REF`, `WEBSOCKET_REF`,
+`ACCOUNTSERV_REF`, `DASHBOARD_REF`). To update them: merge a pull request that edits
+`coolify/pins.env`, wait for the "Docker images" workflow to finish, then deploy in Coolify.
+For an exact build, set `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` in Coolify to
+`sha-<merge commit>` before deploying; `latest` follows the newest `main` build. Deploying
+before the workflow finishes pulls the previous `latest` image. Changing worlds.conf or
+runtime variables requires redeploying the affected services.
 
-To roll back, redeploy the previous commit (or revert the merge commit). The `basis-data`
-volume is not touched by a rollback, so world data stays as it is.
+To roll back, set the image tags back to the previous `sha-<commit>` and redeploy (or revert
+the merge commit and wait for its build). The `basis-data` volume is not touched by a
+rollback, so world data stays as it is.
 
 Back up these volumes and keep a copy of .env and worlds.conf.
 

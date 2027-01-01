@@ -15,8 +15,10 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 5. Web profile を有効にした場合、Coolify の caddy サービスにドメインを割り当て、内部ポートを 80 にします。
    DNS_ZONE、ハブのスラッグ、DNS_HOST.DNS_ZONE、および各ワールドのスラッグのドメインを登録してください。
    HTTPS は Coolify Proxy が担当し、Caddy が HTTP/WebSocket を各 Basis ワールドへ振り分けます。
-6. Deploy します。初回ビルドでは Basis と WebSocket transport のソース取得・コンパイルを行います。
-   数分かかる場合があり、RAM 約 1.5 GB、空きディスク約 2 GB が必要です。
+6. Deploy します。イメージは GitHub Actions でビルドして GHCR
+   （`ghcr.io/nodokaha/marusankakusikaku-basis` と
+   `ghcr.io/nodokaha/marusankakusikaku-dashboard`）へ公開済みで、Coolify は取得だけを行います。
+   パッケージは公開設定にするか、Coolify に GHCR の認証情報を登録してください。
 
 ワールドごとに Coolify リソースを作る必要はありません。ヘルスチェック用ポートや
 ダッシュボード用ポートは外部公開しないでください。
@@ -27,8 +29,8 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 
 | 変数 | 例 | 用途 |
 | --- | --- | --- |
-| BASIS_REF | 7228307771a8349e33ff183a09656f8d938e1213 | Basis 上流コミット |
-| WEBSOCKET_REF | 26e961236a10fc4be1198bf258ea86723a74b20d | WebSocket transport コミット |
+| BASIS_IMAGE_TAG | latest | 取得する Basis イメージのタグ（`sha-<コミット>` で正確に固定） |
+| DASHBOARD_IMAGE_TAG | latest | 取得するダッシュボードイメージのタグ（`sha-<コミット>` で正確に固定） |
 | CDN_BASE | https://cdn.example.com/basis | .BEE の相対 URL のベース |
 | UNLOCK_PASSWORD | secret | バンドルのパスワード |
 | BASIS_FIRST_ADMIN | did:key:... | 初回起動時の管理者 DID |
@@ -97,11 +99,16 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
    healthy になってから入り直せます。
 4. サービスが healthy でダッシュボードが応答することを確認してから、次のワールドへ進みます。
 
-BASIS_REF、SANKAKU_BASIS_REF、WEBSOCKET_REF、ACCOUNTSERV_REF の変更時は、
-次のデプロイでイメージを再ビルドします。worlds.conf や実行時環境変数の変更時は、
-対象サービスを再デプロイしてください。
+ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
+`ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新手順は、`coolify/pins.env` を編集する
+PRをマージし、「Docker images」ワークフローの完了を待ってから Coolify でデプロイします。
+正確なビルドに固定する場合は、デプロイ前に Coolify の `BASIS_IMAGE_TAG` と
+`DASHBOARD_IMAGE_TAG` を `sha-<マージコミット>` に設定します。`latest` は最新の `main`
+ビルドを指します。ワークフロー完了前にデプロイすると、前の `latest` イメージを取得します。
+worlds.conf や実行時環境変数の変更時は、対象サービスを再デプロイしてください。
 
-切り戻しは、前のコミットを再デプロイするか、マージコミットを revert します。
+切り戻しは、イメージタグを前の `sha-<コミット>` に戻して再デプロイします
+（マージコミットを revert して、そのビルドを待つ方法もあります）。
 切り戻しで `basis-data` ボリュームには触れないため、ワールドのデータはそのまま残ります。
 
 各ボリューム、.env、worlds.conf をバックアップしてください。
