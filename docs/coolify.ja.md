@@ -100,30 +100,27 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
 ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
 `ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新は `coolify/pins.env` を編集する
 PRをマージします。`main` では「Docker images」ワークフローが両イメージをビルドして
-GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて、署名したGitHub pushイベントで Coolify の
-manual webhookを呼びます。composeは常に `latest` を `pull_policy: always` で
+GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて、同じコミットを
+`deploy` ブランチへpushします。GitHubがpush webhookをCoolifyへ送り、
+Coolifyは設定ブランチと一致するpushのときだけデプロイします。composeは常に `latest` を `pull_policy: always` で
 取得します。サーバーはCIが作り
 終えたイメージを取得するだけです。worlds.conf や実行時環境変数の変更時は、
 対象サービスを再デプロイしてください。
 
 CIデプロイの初期設定（一度だけ）：
 
-1. Coolifyでこのアプリケーションの自動デプロイを「Deploy on push (webhooks)」にし、
-   ブランチを `main` にします。ワークフローは両イメージのpush後に、署名した
-   GitHub pushイベントをmanual webhookへ送ります。
-2. GitHub側にこのリポジトリからCoolifyへのwebhookがあれば外します
-   （Settings > Webhooks）。残すとpush直後にも発火し、イメージ完成前の
-   デプロイと二重デプロイが起きます。
-3. GitHubのリポジトリSecrets（Settings > Secrets and variables > Actions）に
-   `COOLIFY_WEBHOOK_URL`（CoolifyのWebhooks画面にあるmanual webhook URL。
-   末尾は `/webhooks/source/github/events/manual`）と
-   `COOLIFY_MANUAL_WEBHOOK_SECRET`（同じ画面にあるGitHub用webhook secret）を
-   登録します。Coolify APIトークンは要りません。値はリポジトリへ書きません。
+1. Coolifyでこのアプリケーションのブランチを `deploy` にし、自動デプロイを
+   「Deploy on push (webhooks)」にします。
+2. GitHubのリポジトリwebhook（Settings > Webhooks）にpushイベントを登録し、
+   宛先をCoolifyのWebhooks画面にあるmanual webhook URL（末尾は
+   `/webhooks/source/github/events/manual`）、secretを同じ画面にあるGitHub用
+   webhook secretにします。`main` へのpushでもwebhookは飛びますが、ブランチが
+   合わないためCoolifyは無視します。両イメージのpush後にCIが `deploy` へ
+   pushしたときだけデプロイが始まります。
+3. デプロイ用のリポジトリSecretsは要りません。ワークフローは組み込みの
+   `GITHUB_TOKEN`（deployジョブだけ `contents: write`）で `deploy` ブランチへ
+   pushします。
 4. GHCRパッケージ2件を公開設定にするか、CoolifyにGHCR認証情報を登録します。
-5. deployジョブがCloudflareで403になる場合は、CoolifyドメインのWAFルールで
-   manual webhookパス（`/webhooks/source/github/events/manual`）を
-   GitHub Actionsから許可します。secretがCoolify側と合わない場合や、
-   ブランチ・リポジトリがアプリケーションと合わない場合も403になります。
 
 切り戻しは、`coolify/compose.yaml` の両イメージタグを一時的に `latest` から前の
 `sha-<コミット>` へ変えて再デプロイし、不要になったら戻します（マージコミットを
