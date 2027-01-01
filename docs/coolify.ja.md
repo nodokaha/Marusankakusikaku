@@ -100,25 +100,30 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
 ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
 `ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新は `coolify/pins.env` を編集する
 PRをマージします。`main` では「Docker images」ワークフローが両イメージをビルドして
-GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて Coolify の
-デプロイ用webhookを呼びます。composeは常に `latest` を `pull_policy: always` で
-取得し、Coolify側のpush時自動デプロイは切ったままにします。サーバーはCIが作り
+GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて、署名したGitHub pushイベントで Coolify の
+manual webhookを呼びます。composeは常に `latest` を `pull_policy: always` で
+取得します。サーバーはCIが作り
 終えたイメージを取得するだけです。worlds.conf や実行時環境変数の変更時は、
 対象サービスを再デプロイしてください。
 
 CIデプロイの初期設定（一度だけ）：
 
-1. Coolifyでこのアプリケーションの自動デプロイ（Git webhook）を切ります。
-2. Coolifyで `deploy` 権限だけのAPIトークンを作ります
-   （Keys & Tokens > API Tokens）。ワークフローはデプロイを起こすだけで
-   Coolifyの設定は変更しないため、`write` 権限は要りません。
+1. Coolifyでこのアプリケーションの自動デプロイを「Deploy on push (webhooks)」にし、
+   ブランチを `main` にします。ワークフローは両イメージのpush後に、署名した
+   GitHub pushイベントをmanual webhookへ送ります。
+2. GitHub側にこのリポジトリからCoolifyへのwebhookがあれば外します
+   （Settings > Webhooks）。残すとpush直後にも発火し、イメージ完成前の
+   デプロイと二重デプロイが起きます。
 3. GitHubのリポジトリSecrets（Settings > Secrets and variables > Actions）に
-   `COOLIFY_WEBHOOK_URL`（`uuid` クエリ付きのアプリケーションのデプロイ用
-   webhook URL）と `COOLIFY_API_TOKEN`（deploy専用トークン）を登録します。
-   値はリポジトリへ書きません。
+   `COOLIFY_WEBHOOK_URL`（CoolifyのWebhooks画面にあるmanual webhook URL。
+   末尾は `/webhooks/source/github/events/manual`）と
+   `COOLIFY_MANUAL_WEBHOOK_SECRET`（同じ画面にあるGitHub用webhook secret）を
+   登録します。Coolify APIトークンは要りません。値はリポジトリへ書きません。
 4. GHCRパッケージ2件を公開設定にするか、CoolifyにGHCR認証情報を登録します。
 5. deployジョブがCloudflareで403になる場合は、CoolifyドメインのWAFルールで
-   デプロイパス（`/api/v1/deploy`）をGitHub Actionsから許可します。
+   manual webhookパス（`/webhooks/source/github/events/manual`）を
+   GitHub Actionsから許可します。secretがCoolify側と合わない場合や、
+   ブランチ・リポジトリがアプリケーションと合わない場合も403になります。
 
 切り戻しは、`coolify/compose.yaml` の両イメージタグを一時的に `latest` から前の
 `sha-<コミット>` へ変えて再デプロイし、不要になったら戻します（マージコミットを

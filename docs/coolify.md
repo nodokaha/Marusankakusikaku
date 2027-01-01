@@ -105,24 +105,29 @@ To update one world without stopping the others:
 Source pins live in `coolify/pins.env` (`BASIS_REF`, `SANKAKU_BASIS_REF`, `WEBSOCKET_REF`,
 `ACCOUNTSERV_REF`, `DASHBOARD_REF`). To update them, merge a pull request that edits
 `coolify/pins.env`. On `main`, the "Docker images" workflow builds and pushes both images
-(`latest`, plus a `sha-<commit>` tag kept for rollback), then calls the Coolify deploy
-webhook. Compose always pulls `latest` with `pull_policy: always`, and Coolify auto-deploy
-on push stays off, so the server only pulls images CI has finished building. Changing
+(`latest`, plus a `sha-<commit>` tag kept for rollback), then calls the Coolify manual
+webhook with a signed GitHub push event. Compose always pulls `latest` with
+`pull_policy: always`, so the server only pulls images CI has finished building. Changing
 worlds.conf or runtime variables requires redeploying the affected services.
 
 CI deploy setup, once:
 
-1. In Coolify, turn off auto-deploy for this application (the Git webhook deploy).
-2. In Coolify, create an API token with only the `deploy` permission
-   (Keys & Tokens > API Tokens). The workflow only triggers a deployment; it does not
-   change any Coolify settings, so no `write` permission is needed.
+1. In Coolify, set this application's auto-deploy to "Deploy on push (webhooks)",
+   with branch `main`. The workflow signs a GitHub push event and posts it to the
+   manual webhook after both images are pushed.
+2. In GitHub, remove this repository's webhook to Coolify (Settings > Webhooks), if
+   one exists. Otherwise a push would also trigger a deployment before the images
+   are built, and the deployment would run twice.
 3. In GitHub, add these repository secrets (Settings > Secrets and variables > Actions):
-   `COOLIFY_WEBHOOK_URL` (the application's deploy webhook URL, including its `uuid`
-   query parameter) and `COOLIFY_API_TOKEN` (the deploy-only token). Never commit
-   these values.
+   `COOLIFY_WEBHOOK_URL` (the manual webhook URL shown in Coolify under Webhooks,
+   ending in `/webhooks/source/github/events/manual`) and
+   `COOLIFY_MANUAL_WEBHOOK_SECRET` (the GitHub webhook secret shown on the same
+   Coolify page). No Coolify API token is needed. Never commit these values.
 4. Make both GHCR packages public, or register GHCR credentials in Coolify.
-5. If the deploy job gets a 403 from Cloudflare, allow the Coolify deploy path
-   (`/api/v1/deploy`) for GitHub Actions in the Cloudflare WAF rules for the Coolify domain.
+5. If the deploy job gets a 403 from Cloudflare, allow the manual webhook path
+   (`/webhooks/source/github/events/manual`) for GitHub Actions in the Cloudflare
+   WAF rules for the Coolify domain. A 403 can also mean the secret does not match
+   the one in Coolify, or the branch or repository does not match the application.
 
 To roll back, temporarily change both image tags in `coolify/compose.yaml` from `latest`
 to the previous `sha-<commit>`, redeploy, and revert that change once the rollback is no
