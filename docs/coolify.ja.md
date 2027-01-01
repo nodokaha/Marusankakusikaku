@@ -100,12 +100,29 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
 4. サービスが healthy でダッシュボードが応答することを確認してから、次のワールドへ進みます。
 
 ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
-`ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新手順は、`coolify/pins.env` を編集する
-PRをマージし、「Docker images」ワークフローの完了を待ってから Coolify でデプロイします。
-正確なビルドに固定する場合は、デプロイ前に Coolify の `BASIS_IMAGE_TAG` と
-`DASHBOARD_IMAGE_TAG` を `sha-<マージコミット>` に設定します。`latest` は最新の `main`
-ビルドを指します。ワークフロー完了前にデプロイすると、前の `latest` イメージを取得します。
-worlds.conf や実行時環境変数の変更時は、対象サービスを再デプロイしてください。
+`ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新は `coolify/pins.env` を編集する
+PRをマージします。`main` では「Docker images」ワークフローが両イメージをビルドして
+GHCRへpushし、続くdeployジョブが Coolify の `BASIS_IMAGE_TAG` と
+`DASHBOARD_IMAGE_TAG` を `sha-<マージコミット>` に固定して、Coolifyのデプロイ用
+webhookを呼びます。Coolify側のpush時自動デプロイは切ったままにし、サーバーはCIが
+作ったイメージを取得するだけにします。worlds.conf や実行時環境変数の変更時は、
+対象サービスを再デプロイしてください。
+
+CIデプロイの初期設定（一度だけ）：
+
+1. Coolifyでこのアプリケーションの自動デプロイ（Git webhook）を切り、
+   `BASIS_IMAGE_TAG` と `DASHBOARD_IMAGE_TAG` の環境変数が無ければ作ります。
+2. Coolifyで `write` と `deploy` 権限のAPIトークンを作ります
+   （Keys & Tokens > API Tokens）。deployジョブはデプロイ前にイメージタグの
+   環境変数を更新するため、deployのみのトークンでは足りません。
+3. GitHubのリポジトリSecrets（Settings > Secrets and variables > Actions）に
+   `COOLIFY_BASE_URL`（例 `https://coolify.example.com`、末尾スラッシュなし）、
+   `COOLIFY_APP_UUID`（アプリケーションのデプロイ用webhook URLにあるUUID）、
+   `COOLIFY_API_TOKEN` を登録します。値はリポジトリへ書きません。
+4. GHCRパッケージ2件を公開設定にするか、CoolifyにGHCR認証情報を登録します。
+5. deployジョブがCloudflareで403になる場合は、CoolifyドメインのWAFルールで
+   APIパス（`/api/v1/deploy` と `/api/v1/applications/*/envs/bulk`）を
+   GitHub Actionsから許可します。
 
 切り戻しは、イメージタグを前の `sha-<コミット>` に戻して再デプロイします
 （マージコミットを revert して、そのビルドを待つ方法もあります）。

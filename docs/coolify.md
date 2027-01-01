@@ -105,12 +105,29 @@ To update one world without stopping the others:
 4. Confirm the service is healthy and the dashboard answers before updating the next world.
 
 Source pins live in `coolify/pins.env` (`BASIS_REF`, `SANKAKU_BASIS_REF`, `WEBSOCKET_REF`,
-`ACCOUNTSERV_REF`, `DASHBOARD_REF`). To update them: merge a pull request that edits
-`coolify/pins.env`, wait for the "Docker images" workflow to finish, then deploy in Coolify.
-For an exact build, set `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` in Coolify to
-`sha-<merge commit>` before deploying; `latest` follows the newest `main` build. Deploying
-before the workflow finishes pulls the previous `latest` image. Changing worlds.conf or
-runtime variables requires redeploying the affected services.
+`ACCOUNTSERV_REF`, `DASHBOARD_REF`). To update them, merge a pull request that edits
+`coolify/pins.env`. On `main`, the "Docker images" workflow builds and pushes both images,
+then its deploy job pins `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` in Coolify to
+`sha-<merge commit>` and calls the Coolify deploy webhook. Coolify auto-deploy on push
+stays off, so the server only pulls the images CI built. Changing worlds.conf or runtime
+variables requires redeploying the affected services.
+
+CI deploy setup, once:
+
+1. In Coolify, turn off auto-deploy for this application (the Git webhook deploy), and
+   create the `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` environment variables if they
+   do not exist yet.
+2. In Coolify, create an API token with `write` and `deploy` permissions
+   (Keys & Tokens > API Tokens). The deploy job updates the two image tag variables
+   before deploying, so a deploy-only token is not enough.
+3. In GitHub, add these repository secrets (Settings > Secrets and variables > Actions):
+   `COOLIFY_BASE_URL` (for example `https://coolify.example.com`, no trailing slash),
+   `COOLIFY_APP_UUID` (from the application's deploy webhook URL), and
+   `COOLIFY_API_TOKEN`. Never commit these values.
+4. Make both GHCR packages public, or register GHCR credentials in Coolify.
+5. If the deploy job gets a 403 from Cloudflare, allow the Coolify API paths
+   (`/api/v1/deploy` and `/api/v1/applications/*/envs/bulk`) for GitHub Actions in the
+   Cloudflare WAF rules for the Coolify domain.
 
 To roll back, set the image tags back to the previous `sha-<commit>` and redeploy (or revert
 the merge commit and wait for its build). The `basis-data` volume is not touched by a
