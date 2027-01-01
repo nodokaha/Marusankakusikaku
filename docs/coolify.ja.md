@@ -15,8 +15,10 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 5. Web profile を有効にした場合、Coolify の caddy サービスにドメインを割り当て、内部ポートを 80 にします。
    DNS_ZONE、ハブのスラッグ、DNS_HOST.DNS_ZONE、および各ワールドのスラッグのドメインを登録してください。
    HTTPS は Coolify Proxy が担当し、Caddy が HTTP/WebSocket を各 Basis ワールドへ振り分けます。
-6. Deploy します。初回ビルドでは Basis と WebSocket transport のソース取得・コンパイルを行います。
-   数分かかる場合があり、RAM 約 1.5 GB、空きディスク約 2 GB が必要です。
+6. Deploy します。イメージは GitHub Actions でビルドして GHCR
+   （`ghcr.io/nodokaha/marusankakusikaku-basis` と
+   `ghcr.io/nodokaha/marusankakusikaku-dashboard`）へ公開済みで、Coolify は取得だけを行います。
+   パッケージは公開設定にするか、Coolify に GHCR の認証情報を登録してください。
 
 ワールドごとに Coolify リソースを作る必要はありません。ヘルスチェック用ポートや
 ダッシュボード用ポートは外部公開しないでください。
@@ -27,8 +29,6 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 
 | 変数 | 例 | 用途 |
 | --- | --- | --- |
-| BASIS_REF | 7228307771a8349e33ff183a09656f8d938e1213 | Basis 上流コミット |
-| WEBSOCKET_REF | 26e961236a10fc4be1198bf258ea86723a74b20d | WebSocket transport コミット |
 | CDN_BASE | https://cdn.example.com/basis | .BEE の相対 URL のベース |
 | UNLOCK_PASSWORD | secret | バンドルのパスワード |
 | BASIS_FIRST_ADMIN | did:key:... | 初回起動時の管理者 DID |
@@ -97,11 +97,32 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
    healthy になってから入り直せます。
 4. サービスが healthy でダッシュボードが応答することを確認してから、次のワールドへ進みます。
 
-BASIS_REF、SANKAKU_BASIS_REF、WEBSOCKET_REF、ACCOUNTSERV_REF の変更時は、
-次のデプロイでイメージを再ビルドします。worlds.conf や実行時環境変数の変更時は、
+ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
+`ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新は `coolify/pins.env` を編集する
+PRをマージします。`main` では「Docker images」ワークフローが両イメージをビルドして
+GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて Coolify の
+デプロイ用webhookを呼びます。composeは常に `latest` を `pull_policy: always` で
+取得し、Coolify側のpush時自動デプロイは切ったままにします。サーバーはCIが作り
+終えたイメージを取得するだけです。worlds.conf や実行時環境変数の変更時は、
 対象サービスを再デプロイしてください。
 
-切り戻しは、前のコミットを再デプロイするか、マージコミットを revert します。
+CIデプロイの初期設定（一度だけ）：
+
+1. Coolifyでこのアプリケーションの自動デプロイ（Git webhook）を切ります。
+2. Coolifyで `deploy` 権限だけのAPIトークンを作ります
+   （Keys & Tokens > API Tokens）。ワークフローはデプロイを起こすだけで
+   Coolifyの設定は変更しないため、`write` 権限は要りません。
+3. GitHubのリポジトリSecrets（Settings > Secrets and variables > Actions）に
+   `COOLIFY_WEBHOOK_URL`（`uuid` クエリ付きのアプリケーションのデプロイ用
+   webhook URL）と `COOLIFY_API_TOKEN`（deploy専用トークン）を登録します。
+   値はリポジトリへ書きません。
+4. GHCRパッケージ2件を公開設定にするか、CoolifyにGHCR認証情報を登録します。
+5. deployジョブがCloudflareで403になる場合は、CoolifyドメインのWAFルールで
+   デプロイパス（`/api/v1/deploy`）をGitHub Actionsから許可します。
+
+切り戻しは、`coolify/compose.yaml` の両イメージタグを一時的に `latest` から前の
+`sha-<コミット>` へ変えて再デプロイし、不要になったら戻します（マージコミットを
+revertして、そのビルドを待つ方法もあります）。
 切り戻しで `basis-data` ボリュームには触れないため、ワールドのデータはそのまま残ります。
 
 各ボリューム、.env、worlds.conf をバックアップしてください。

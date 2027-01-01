@@ -1,13 +1,6 @@
 x-world: &world
-  build:
-    context: ..
-    dockerfile: Dockerfile.coolify
-    args:
-      BASIS_REF: ${BASIS_REF:-7228307771a8349e33ff183a09656f8d938e1213}
-      SANKAKU_BASIS_REF: ${SANKAKU_BASIS_REF:-43064fc55555e6df130bd4034535ab0b89877343}
-      WEBSOCKET_REF: ${WEBSOCKET_REF:-26e961236a10fc4be1198bf258ea86723a74b20d}
-      ACCOUNTSERV_REF: ${ACCOUNTSERV_REF:-9433e9491c1e3081e9c5e0c80cf9d68d8cfe355c}
-  image: basis-multiworld-coolify:local
+  image: ghcr.io/nodokaha/marusankakusikaku-basis:latest
+  pull_policy: always
   restart: unless-stopped
   env_file:
     - path: ../.env
@@ -41,9 +34,8 @@ x-world-env: &world-env
   SANKAKU_BRIDGE_SECRET: ${SANKAKU_BRIDGE_SECRET:-}
 
 x-dashboard: &dashboard
-  build:
-    context: https://github.com/nodokaha/MarusansiBasisDashboard.git#${DASHBOARD_REF:-c78de83ef1709f169f42fb4b1883d910f340af7d}
-  image: basis-dashboard:local
+  image: ghcr.io/nodokaha/marusankakusikaku-dashboard:latest
+  pull_policy: always
   restart: unless-stopped
   healthcheck:
     test: ["CMD", "/app/app-server", "--healthcheck"]
