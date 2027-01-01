@@ -29,8 +29,6 @@ Use .env.example as the starting point. At minimum:
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
-| BASIS_IMAGE_TAG | latest | Basis image tag to pull (`sha-<commit>` pins an exact build) |
-| DASHBOARD_IMAGE_TAG | latest | Dashboard image tag to pull (`sha-<commit>` pins an exact build) |
 | CDN_BASE | https://cdn.example.com/basis | Base URL for relative .BEE bundle paths |
 | UNLOCK_PASSWORD | secret | Bundle build password; per-world UNLOCK_PASSWORD_SLUG overrides it |
 | BASIS_FIRST_ADMIN | did:key:... | Comma-separated admin DID(s), seeded on first boot |
@@ -106,32 +104,30 @@ To update one world without stopping the others:
 
 Source pins live in `coolify/pins.env` (`BASIS_REF`, `SANKAKU_BASIS_REF`, `WEBSOCKET_REF`,
 `ACCOUNTSERV_REF`, `DASHBOARD_REF`). To update them, merge a pull request that edits
-`coolify/pins.env`. On `main`, the "Docker images" workflow builds and pushes both images,
-then its deploy job pins `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` in Coolify to
-`sha-<merge commit>` and calls the Coolify deploy webhook. Coolify auto-deploy on push
-stays off, so the server only pulls the images CI built. Changing worlds.conf or runtime
-variables requires redeploying the affected services.
+`coolify/pins.env`. On `main`, the "Docker images" workflow builds and pushes both images
+(`latest`, plus a `sha-<commit>` tag kept for rollback), then calls the Coolify deploy
+webhook. Compose always pulls `latest` with `pull_policy: always`, and Coolify auto-deploy
+on push stays off, so the server only pulls images CI has finished building. Changing
+worlds.conf or runtime variables requires redeploying the affected services.
 
 CI deploy setup, once:
 
-1. In Coolify, turn off auto-deploy for this application (the Git webhook deploy), and
-   create the `BASIS_IMAGE_TAG` and `DASHBOARD_IMAGE_TAG` environment variables if they
-   do not exist yet.
-2. In Coolify, create an API token with `write` and `deploy` permissions
-   (Keys & Tokens > API Tokens). The deploy job updates the two image tag variables
-   before deploying, so a deploy-only token is not enough.
+1. In Coolify, turn off auto-deploy for this application (the Git webhook deploy).
+2. In Coolify, create an API token with only the `deploy` permission
+   (Keys & Tokens > API Tokens). The workflow only triggers a deployment; it does not
+   change any Coolify settings, so no `write` permission is needed.
 3. In GitHub, add these repository secrets (Settings > Secrets and variables > Actions):
-   `COOLIFY_BASE_URL` (for example `https://coolify.example.com`, no trailing slash),
-   `COOLIFY_APP_UUID` (from the application's deploy webhook URL), and
-   `COOLIFY_API_TOKEN`. Never commit these values.
+   `COOLIFY_WEBHOOK_URL` (the application's deploy webhook URL, including its `uuid`
+   query parameter) and `COOLIFY_API_TOKEN` (the deploy-only token). Never commit
+   these values.
 4. Make both GHCR packages public, or register GHCR credentials in Coolify.
-5. If the deploy job gets a 403 from Cloudflare, allow the Coolify API paths
-   (`/api/v1/deploy` and `/api/v1/applications/*/envs/bulk`) for GitHub Actions in the
-   Cloudflare WAF rules for the Coolify domain.
+5. If the deploy job gets a 403 from Cloudflare, allow the Coolify deploy path
+   (`/api/v1/deploy`) for GitHub Actions in the Cloudflare WAF rules for the Coolify domain.
 
-To roll back, set the image tags back to the previous `sha-<commit>` and redeploy (or revert
-the merge commit and wait for its build). The `basis-data` volume is not touched by a
-rollback, so world data stays as it is.
+To roll back, temporarily change both image tags in `coolify/compose.yaml` from `latest`
+to the previous `sha-<commit>`, redeploy, and revert that change once the rollback is no
+longer needed (or revert the merge commit and wait for its build). The `basis-data` volume
+is not touched by a rollback, so world data stays as it is.
 
 Back up these volumes and keep a copy of .env and worlds.conf.
 
