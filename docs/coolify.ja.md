@@ -29,8 +29,6 @@ Basis サーバーのコンテナ1つが worlds.conf に記載された全ワー
 
 | 変数 | 例 | 用途 |
 | --- | --- | --- |
-| BASIS_IMAGE_TAG | latest | 取得する Basis イメージのタグ（`sha-<コミット>` で正確に固定） |
-| DASHBOARD_IMAGE_TAG | latest | 取得するダッシュボードイメージのタグ（`sha-<コミット>` で正確に固定） |
 | CDN_BASE | https://cdn.example.com/basis | .BEE の相対 URL のベース |
 | UNLOCK_PASSWORD | secret | バンドルのパスワード |
 | BASIS_FIRST_ADMIN | did:key:... | 初回起動時の管理者 DID |
@@ -102,30 +100,29 @@ Coolify の名前付きボリュームは再デプロイ後も保持されます
 ソースのピンは `coolify/pins.env`（`BASIS_REF`、`SANKAKU_BASIS_REF`、`WEBSOCKET_REF`、
 `ACCOUNTSERV_REF`、`DASHBOARD_REF`）にあります。更新は `coolify/pins.env` を編集する
 PRをマージします。`main` では「Docker images」ワークフローが両イメージをビルドして
-GHCRへpushし、続くdeployジョブが Coolify の `BASIS_IMAGE_TAG` と
-`DASHBOARD_IMAGE_TAG` を `sha-<マージコミット>` に固定して、Coolifyのデプロイ用
-webhookを呼びます。Coolify側のpush時自動デプロイは切ったままにし、サーバーはCIが
-作ったイメージを取得するだけにします。worlds.conf や実行時環境変数の変更時は、
+GHCRへpushし（`latest` と、切り戻し用の `sha-<コミット>`）、続いて Coolify の
+デプロイ用webhookを呼びます。composeは常に `latest` を `pull_policy: always` で
+取得し、Coolify側のpush時自動デプロイは切ったままにします。サーバーはCIが作り
+終えたイメージを取得するだけです。worlds.conf や実行時環境変数の変更時は、
 対象サービスを再デプロイしてください。
 
 CIデプロイの初期設定（一度だけ）：
 
-1. Coolifyでこのアプリケーションの自動デプロイ（Git webhook）を切り、
-   `BASIS_IMAGE_TAG` と `DASHBOARD_IMAGE_TAG` の環境変数が無ければ作ります。
-2. Coolifyで `write` と `deploy` 権限のAPIトークンを作ります
-   （Keys & Tokens > API Tokens）。deployジョブはデプロイ前にイメージタグの
-   環境変数を更新するため、deployのみのトークンでは足りません。
+1. Coolifyでこのアプリケーションの自動デプロイ（Git webhook）を切ります。
+2. Coolifyで `deploy` 権限だけのAPIトークンを作ります
+   （Keys & Tokens > API Tokens）。ワークフローはデプロイを起こすだけで
+   Coolifyの設定は変更しないため、`write` 権限は要りません。
 3. GitHubのリポジトリSecrets（Settings > Secrets and variables > Actions）に
-   `COOLIFY_BASE_URL`（例 `https://coolify.example.com`、末尾スラッシュなし）、
-   `COOLIFY_APP_UUID`（アプリケーションのデプロイ用webhook URLにあるUUID）、
-   `COOLIFY_API_TOKEN` を登録します。値はリポジトリへ書きません。
+   `COOLIFY_WEBHOOK_URL`（`uuid` クエリ付きのアプリケーションのデプロイ用
+   webhook URL）と `COOLIFY_API_TOKEN`（deploy専用トークン）を登録します。
+   値はリポジトリへ書きません。
 4. GHCRパッケージ2件を公開設定にするか、CoolifyにGHCR認証情報を登録します。
 5. deployジョブがCloudflareで403になる場合は、CoolifyドメインのWAFルールで
-   APIパス（`/api/v1/deploy` と `/api/v1/applications/*/envs/bulk`）を
-   GitHub Actionsから許可します。
+   デプロイパス（`/api/v1/deploy`）をGitHub Actionsから許可します。
 
-切り戻しは、イメージタグを前の `sha-<コミット>` に戻して再デプロイします
-（マージコミットを revert して、そのビルドを待つ方法もあります）。
+切り戻しは、`coolify/compose.yaml` の両イメージタグを一時的に `latest` から前の
+`sha-<コミット>` へ変えて再デプロイし、不要になったら戻します（マージコミットを
+revertして、そのビルドを待つ方法もあります）。
 切り戻しで `basis-data` ボリュームには触れないため、ワールドのデータはそのまま残ります。
 
 各ボリューム、.env、worlds.conf をバックアップしてください。
