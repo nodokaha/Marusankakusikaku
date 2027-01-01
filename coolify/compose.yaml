@@ -1,5 +1,5 @@
 x-world: &world
-  image: ghcr.io/nodokaha/marusankakusikaku-basis:${BASIS_IMAGE_TAG:-latest}
+  image: ghcr.io/nodokaha/marusankakusikaku-basis:latest
   pull_policy: always
   restart: unless-stopped
   env_file:
@@ -34,7 +34,7 @@ x-world-env: &world-env
   SANKAKU_BRIDGE_SECRET: ${SANKAKU_BRIDGE_SECRET:-}
 
 x-dashboard: &dashboard
-  image: ghcr.io/nodokaha/marusankakusikaku-dashboard:${DASHBOARD_IMAGE_TAG:-latest}
+  image: ghcr.io/nodokaha/marusankakusikaku-dashboard:latest
   pull_policy: always
   restart: unless-stopped
   healthcheck:
